@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural Repairs | Work Order System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#243449}
+header{background:#173653;color:white;padding:22px 5%}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#c9d8e5}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{cursor:pointer;border:0;border-radius:6px;padding:11px 16px;font-weight:600}
+nav button{background:#315472;color:white}
+nav button.active,.primary{background:#1672b8;color:white}
+main{max-width:1200px;margin:25px auto;padding:0 18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.panel{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 9px #182b4010}
+.card strong{font-size:29px;display:block;margin-bottom:7px}
+.card small{color:#66788a}
+.panel{margin-top:20px}
+h2{font-size:19px;margin-top:0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:6px;font:inherit;background:white}
+textarea{min-height:90px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.secondary{background:#e8eef4;color:#29435b}
+.danger{background:#fce7e7;color:#a52d2d}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #e8edf2;font-size:13px}
+th{background:#f6f8fa}
+.table-wrap{overflow-x:auto}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:bold;background:#e8eef4}
+.Pending{background:#fff0d5;color:#9a6200}
+.In-Progress{background:#dceeff;color:#155c99}
+.Completed{background:#d9f5e5;color:#137044}
+.Overdue{background:#fde1e1;color:#a52d2d}
+.hidden{display:none!important}
+#preview{max-width:180px;max-height:130px;object-fit:cover;border-radius:6px}
+.note{color:#66788a;font-size:12px;line-height:1.6}
+@media(max-width:700px){
+.cards{grid-template-columns:1fr 1fr}
+form{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>STRUCTURAL REPAIRS</h1>
+<p>Work Order Reporting & Tracking System</p>
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('report',this)">New Work Order</button>
+<button onclick="showPage('records',this)">Work Order Records</button>
+</nav>
+</header>
+
+<main>
+<section id="dashboard">
+<h2>Work Order Dashboard</h2>
+<div class="cards">
+<div class="card"><strong id="total">0</strong><small>Total Work Orders</small></div>
+<div class="card"><strong id="pending">0</strong><small>Pending</small></div>
+<div class="card"><strong id="progress">0</strong><small>In Progress</small></div>
+<div class="card"><strong id="completed">0</strong><small>Completed</small></div>
+</div>
+<div class="panel">
+<h2>Recent Work Orders</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Reference No.</th><th>Location</th><th>Department</th><th>Due Date</th><th>Status</th></tr></thead>
+<tbody id="recent"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="report" class="hidden">
+<div class="panel">
+<h2>Submit Structural Repair Work Order</h2>
+<form id="workForm">
+<div class="field">
+<label>Work Order Trailing / Reference Number *</label>
+<input name="ref" required placeholder="e.g. SR-2026-001">
+</div>
+<div class="field">
+<label>Date Reported *</label>
+<input type="date" name="reported" required>
+</div>
+<div class="field">
+<label>Building / Location *</label>
+<input name="location" required placeholder="Building, floor, room or area">
+</div>
+<div class="field">
+<label>Responsible Department *</label>
+<select name="department" required>
+<option value="">Select department</option>
+<option>Facilities / Maintenance</option>
+<option>Engineering</option>
+<option>Civil & Structural</option>
+<option>Building Management</option>
+<option>Projects Department</option>
+<option>Other</option>
+</select>
+</div>
+<div class="field">
+<label>Expected Due Date *</label>
+<input type="date" name="due" required>
+</div>
+<div class="field">
+<label>Priority *</label>
+<select name="priority" required>
+<option>Low</option><option>Medium</option>
+<option>High</option><option>Urgent</option>
+</select>
+</div>
+<div class="field full">
+<label>Description of Structural Defect / Repairs Required *</label>
+<textarea name="description" required placeholder="Describe the defect and required repair..."></textarea>
+</div>
+<div class="field full">
+<label>Attach Photograph of Defect</label>
+<input type="file" id="photo" accept="image/*">
+<img id="preview" class="hidden" alt="Photo preview">
+</div>
+<div class="field full">
+<div class="actions">
+<button class="primary" type="submit">Submit Work Order</button>
+<button class="secondary" type="reset">Clear Form</button>
+</div>
+</div>
+</form>
+</div>
+</section>
+
+<section id="records" class="hidden">
+<div class="panel">
+<h2>Work Order Register</h2>
+<div class="field">
+<label>Search work orders</label>
+<input id="search" placeholder="Search reference, location or department..." oninput="render()">
+</div>
+<div class="table-wrap" style="margin-top:15px">
+<table>
+<thead><tr>
+<th>Reference</th><th>Location</th><th>Department</th>
+<th>Due Date</th><th>Priority</th><th>Status</th><th>Action</th>
+</tr></thead>
+<tbody id="recordsBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="detail" class="hidden">
+<div class="panel">
+<button class="secondary" onclick="showPage('records')">← Back to Records</button>
+<div id="detailContent"></div>
+</div>
+</section>
+</main>
+
+<script>
+const KEY='structural-repair-orders-v1';
+let orders=JSON.parse(localStorage.getItem(KEY)||'[]');
+let selectedPhoto=null;
+
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(orders));
+
+function showPage(page,button){
+['dashboard','report','records','detail'].forEach(id=>$(id).classList.toggle('hidden',id!==page));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(button)button.classList.add('active');
+render();
+}
+
+$('photo').addEventListener('change',e=>{
+const file=e.target.files[0];
+if(!file){selectedPhoto=null;$('preview').classList.add('hidden');return}
+if(file.size>1024*1024){
+alert('Please choose an image smaller than 1 MB.');
+e.target.value='';return;
+}
+const reader=new FileReader();
+reader.onload=()=>{
+selectedPhoto=reader.result;
+$('preview').src=selectedPhoto;
+$('preview').classList.remove('hidden');
+};
+reader.readAsDataURL(file);
+});
+
+$('workForm').addEventListener('submit',e=>{
+e.preventDefault();
+const f=new FormData(e.target);
+const ref=f.get('ref').trim();
+if(orders.some(o=>o.ref.toLowerCase()===ref.toLowerCase())){
+alert('This work order reference number already exists.');return;
+}
+orders.unshift({
+id:Date.now(),ref,
+reported:f.get('reported'),
+location:f.get('location'),
+department:f.get('department'),
+due:f.get('due'),
+priority:f.get('priority'),
+description:f.get('description'),
+status:'Pending',
+photo:selectedPhoto,
+updates:[]
+});
+save();
+e.target.reset();
+selectedPhoto=null;
+$('preview').classList.add('hidden');
+showPage('records');
+alert('Work order registered successfully.');
+});
+
+function effectiveStatus(o){
+if(o.status!=='Completed' && o.due && o.due<new Date().toISOString().slice(0,10))return 'Overdue';
+return o.status;
+}
+function badge(status){
+return `<span class="status ${status.replace(' ','-')}">${status}</span>`;
+}
+function render(){
+$('total').textContent=orders.length;
+$('pending').textContent=orders.filter(o=>o.status==='Pending').length;
+$('progress').textContent=orders.filter(o=>o.status==='In Progress').length;
+$('completed').textContent=orders.filter(o=>o.status==='Completed').length;
+
+$('recent').innerHTML=orders.slice(0,6).map(o=>`
+<tr><td>${esc(o.ref)}</td><td>${esc(o.location)}</td>
+<td>${esc(o.department)}</td><td>${esc(o.due)}</td>
+<td>${badge(effectiveStatus(o))}</td></tr>`).join('')||'<tr><td colspan="5">No work orders submitted.</td></tr>';
+
+const q=$('search').value.toLowerCase();
+$('recordsBody').innerHTML=orders.filter(o=>
+[o.ref,o.location,o.department].join(' ').toLowerCase().includes(q)
+).map(o=>`<tr>
+<td>${esc(o.ref)}</td><td>${esc(o.location)}</td>
+<td>${esc(o.department)}</td><td>${esc(o.due)}</td>
+<td>${esc(o.priority)}</td><td>${badge(effectiveStatus(o))}</td>
+<td><button class="secondary" onclick="openDetail(${o.id})">View / Update</button></td>
+</tr>`).join('')||'<tr><td colspan="7">No matching work orders.</td></tr>';
+}
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+function openDetail(id){
+const o=orders.find(x=>x.id===id);
+if(!o)return;
+showPage('detail');
+$('detailContent').innerHTML=`
+<h2>${esc(o.ref)}</h2>
+<p><b>Location:</b> ${esc(o.location)}</p>
+<p><b>Department:</b> ${esc(o.department)}</p>
+<p><b>Due Date:</b> ${esc(o.due)}</p>
+<p><b>Priority:</b> ${esc(o.priority)}</p>
+<p><b>Description:</b> ${esc(o.description)}</p>
+${o.photo?`<p><b>Reported Defect Photo</b><br><img src="${o.photo}" style="max-width:250px;border-radius:8px"></p>`:''}
+<hr>
+<h3>Update Work Order Progress</h3>
+<div class="field">
+<label>Completion Status</label>
+<select id="newStatus">
+<option ${o.status==='Pending'?'selected':''}>Pending</option>
+<option ${o.status==='In Progress'?'selected':''}>In Progress</option>
+<option ${o.status==='For Follow-up'?'selected':''}>For Follow-up</option>
+<option ${o.status==='Completed'?'selected':''}>Completed</option>
+</select>
+<label>Follow-up / Progress Remarks</label>
+<textarea id="remarks" placeholder="Enter work progress, inspection findings or remarks"></textarea>
+<label>Follow-up / Completion Photograph</label>
+<input id="followPhoto" type="file" accept="image/*">
+<button class="primary" onclick="updateOrder(${o.id})">Save Progress Update</button>
+</div>
+<h3>Follow-up History</h3>
+<div>${(o.updates||[]).map(u=>`
+<p><b>${esc(u.date)}</b> — ${esc(u.status)}<br>${esc(u.note)}
+${u.photo?`<br><img src="${u.photo}" style="max-width:160px">`:''}</p><hr>
+`).join('')||'No follow-up updates yet.'}</div>`;
+}
+
+function updateOrder(id){
+const o=orders.find(x=>x.id===id);
+const status=$('newStatus').value;
+const note=$('remarks').value;
+const file=$('followPhoto').files[0];
+const finish=photo=>{
+o.status=status;
+o.updates.unshift({date:new Date().toLocaleString(),status,note,photo});
+if(photo)o.completionPhoto=photo;
+save();openDetail(id);
+alert('Progress updated.');
+};
+if(file){
+if(file.size>1024*1024){alert('Image must be smaller than 1 MB.');return;}
+const reader=new FileReader();
+reader.onload=()=>finish(reader.result);
+reader.readAsDataURL(file);
+}else finish(null);
+}
+render();
+</script>
+</body>
+</html>
